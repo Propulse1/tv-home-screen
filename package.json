@@ -1,0 +1,10 @@
+{
+  "name": "tv-home-screen",
+  "version": "1.0.0",
+  "description": "Home screen for Samsung TVs (TizenBrew module): clock, weather, photos and app shortcuts.",
+  "packageType": "app",
+  "appName": "Home",
+  "appPath": "app/index.html",
+  "keys": ["ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue"],
+  "license": "MIT"
+}

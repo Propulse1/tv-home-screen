@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #ffffff;
+    --ink-soft: rgba(255,255,255,.78);
+    --ink-faint: rgba(255,255,255,.5);
+    --glass: rgba(12,14,20,.42);
+    --glass-strong: rgba(12,14,20,.62);
+    --line: rgba(255,255,255,.16);
+    --accent: #ffd27a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0d12; color: var(--ink);
+    font-family: 'Outfit', 'Samsung One', 'Helvetica Neue', Arial, sans-serif; cursor: none; }
+
+  /* ---------- Fond photo ---------- */
+  .bg { position: absolute; inset: 0; top: 0; left: 0; width: 1920px; height: 1080px;
+    background-size: cover; background-position: center; opacity: 0;
+    transition: opacity 2.4s ease; will-change: opacity, transform; }
+  .bg.show { opacity: 1; }
+  .bg.drift { animation: drift 60s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.02) translate(0,0); } to { transform: scale(1.09) translate(-1.5%, -1%); } }
+  .scrim { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 34%),
+      linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 42%),
+      linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 45%);
+    transition: opacity 1.5s ease; }
+
+  /* ---------- Horloge ---------- */
+  .clock { position: absolute; top: 72px; left: 96px; transition: all 1.2s ease; transform-origin: top left; }
+  .greet { font-size: 34px; font-weight: 300; color: var(--ink-soft); letter-spacing: .5px; }
+  .time { font-size: 210px; font-weight: 200; line-height: 1; letter-spacing: -6px; margin-top: 6px;
+    text-shadow: 0 4px 40px rgba(0,0,0,.35); }
+  .time .sec { font-size: 64px; font-weight: 300; letter-spacing: 0; color: var(--ink-faint); margin-left: 12px; vertical-align: top; position: relative; top: 30px; }
+  .date { font-size: 44px; font-weight: 300; margin-top: 10px; color: var(--ink-soft); }
+  .date::first-letter { text-transform: uppercase; }
+
+  /* ---------- Météo ---------- */
+  .weather { position: absolute; top: 72px; right: 96px; text-align: right; transition: opacity 1.2s ease; }
+  .w-now { display: flex; align-items: center; justify-content: flex-end; }
+  .w-now svg { width: 96px; height: 96px; margin-right: 22px; }
+  .w-temp { font-size: 112px; font-weight: 200; line-height: 1; }
+  .w-desc { font-size: 34px; font-weight: 300; color: var(--ink-soft); margin-top: 8px; }
+  .w-city { font-size: 26px; color: var(--ink-faint); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+  .w-sun { font-size: 26px; color: var(--ink-faint); margin-top: 10px; }
+  .w-days { display: flex; justify-content: flex-end; margin-top: 30px; }
+  .w-day { width: 104px; text-align: center; padding: 14px 0 12px; margin-left: 10px; border-radius: 18px; background: var(--glass); }
+  .w-day .d { font-size: 22px; color: var(--ink-soft); text-transform: capitalize; }
+  .w-day svg { width: 42px; height: 42px; margin: 8px 0 4px; }
+  .w-day .t { font-size: 24px; }
+  .w-day .t span { color: var(--ink-faint); margin-left: 6px; }
+
+  /* ---------- Barre du haut (réglages rapides) ---------- */
+  .topbar { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); display: flex; opacity: 0; transition: opacity .4s ease; }
+  .topbar.visible { opacity: 1; }
+
+  /* ---------- Raccourcis ---------- */
+  .dock { position: absolute; left: 96px; right: 96px; bottom: 120px; display: flex; align-items: flex-end; transition: opacity 1.2s ease, transform 1.2s ease; }
+  .btn { height: 132px; min-width: 214px; padding: 0 34px; margin-right: 22px; border-radius: 28px; background: var(--glass);
+    border: 2px solid var(--line); display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    transition: transform .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .btn .dot { width: 14px; height: 14px; border-radius: 7px; margin-bottom: 14px; }
+  .btn .n { font-size: 32px; font-weight: 500; }
+  .btn .s { font-size: 20px; color: var(--ink-faint); margin-top: 4px; }
+  .btn.small { white-space: nowrap; height: 64px; min-width: 0; padding: 0 26px; border-radius: 32px; margin: 0 8px; flex-direction: row; align-items: center; background: var(--glass-strong); }
+  .btn.small .n { font-size: 24px; font-weight: 400; }
+  .btn.small .s { font-size: 22px; margin: 0 0 0 10px; color: var(--accent); }
+  .btn.focus { transform: scale(1.08); background: rgba(255,255,255,.94); border-color: #fff; color: #10131a; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .btn.focus .s { color: rgba(16,19,26,.6); }
+  .btn.small.focus .s { color: #a06a00; }
+
+  /* ---------- Crédit photo + aide ---------- */
+  .credit { position: absolute; right: 96px; bottom: 44px; max-width: 900px; text-align: right; font-size: 20px; color: var(--ink-faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 1.2s ease; }
+  .hint { position: absolute; left: 96px; bottom: 44px; font-size: 20px; color: var(--ink-faint); transition: opacity 1.2s ease; }
+  .toast { position: absolute; left: 50%; bottom: 300px; transform: translateX(-50%); padding: 18px 34px; border-radius: 40px;
+    background: var(--glass-strong); font-size: 28px; opacity: 0; transition: opacity .3s ease; }
+  .toast.on { opacity: 1; }
+
+  /* ---------- Mode ambiance ---------- */
+  body.ambient .dock, body.ambient .hint, body.ambient .topbar { opacity: 0; }
+  body.ambient .dock { transform: translateY(40px); }
+  body.ambient .weather { opacity: 0; }
+  body.ambient .clock { top: auto; bottom: 150px; transform: scale(.62); }
+  body.ambient .greet { opacity: 0; }
+  body.ambient .scrim { opacity: .55; }
+</style>
+</head>
+<body>
+  <div id="bgA" class="bg"></div>
+  <div id="bgB" class="bg"></div>
+  <div class="scrim"></div>
+
+  <div class="topbar" id="topbar"></div>
+
+  <div class="clock">
+    <div class="greet" id="greet"></div>
+    <div class="time" id="time"></div>
+    <div class="date" id="date"></div>
+  </div>
+
+  <div class="weather" id="weather"></div>
+
+  <div class="dock" id="dock"></div>
+
+  <div class="hint" id="hint">◀ ▶ choose · OK open · ▲ settings</div>
+  <div class="credit" id="credit"></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Réglages ================= */
+  var CITIES = [
+    { n: 'Dubai', lat: 25.2048, lon: 55.2708 },
+    { n: 'Paris', lat: 48.8566, lon: 2.3522 },
+    { n: 'Lyon', lat: 45.764, lon: 4.8357 },
+    { n: 'Marseille', lat: 43.2965, lon: 5.3698 },
+    { n: 'London', lat: 51.5072, lon: -0.1276 },
+    { n: 'New York', lat: 40.7128, lon: -74.006 },
+    { n: 'Tokyo', lat: 35.6762, lon: 139.6503 },
+    { n: 'Kyoto', lat: 35.0116, lon: 135.7681 }
+  ];
+  var THEMES = [
+    { n: 'Landscapes', cat: 'Featured_pictures_of_landscapes' },
+    { n: 'Mountains', cat: 'Featured_pictures_of_mountains' },
+    { n: 'Beaches', cat: 'Featured_pictures_of_beaches' },
+    { n: 'Cities', cat: 'Featured_pictures_of_cityscapes' },
+    { n: 'Night sky', cat: 'Featured_pictures_of_astronomy' }
+  ];
+  var ROTATIONS = [
+    { n: '2 min', ms: 120000 }, { n: '5 min', ms: 300000 }, { n: '15 min', ms: 900000 }, { n: '1 hour', ms: 3600000 }
+  ];
+  var APPS = [
+    { n: 'YouTube', s: 'Videos', id: '111299001912', c: '#ff3b30' },
+    { n: 'Netflix', s: 'Shows & movies', id: '3201907018807', c: '#e50914' },
+    { n: 'HBO Max', s: 'Shows & movies', id: '3201601007230', c: '#9b5cff' },
+    { n: 'Prime Video', s: 'Shows & movies', id: '3201910019365', c: '#1fa1ff' },
+    { n: 'Apple TV', s: 'Shows & movies', id: '3201807016597', c: '#d8d8d8' },
+    { n: 'Spotify', s: 'Music', id: '3201606009684', c: '#1ed760' }
+  ];
+  var AMBIENT_AFTER = 90000; // 1.5 min without touching the remote
+
+  function load(k, d) { try { var v = localStorage.getItem('accueil.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem('accueil.' + k, JSON.stringify(v)); } catch (e) {} }
+
+  var state = {
+    city: load('city', 0) % CITIES.length,
+    theme: load('theme', 0) % THEMES.length,
+    rot: load('rot', 1) % ROTATIONS.length,
+    zone: 'dock', idx: 0, topIdx: 0
+  };
+
+  /* ================= Touches de la télécommande ================= */
+  try {
+    if (window.tizen && tizen.tvinputdevice) {
+      ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue'].forEach(function (k) {
+        try { tizen.tvinputdevice.registerKey(k); } catch (e) {}
+      });
+    }
+  } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ================= Horloge ================= */
+  var fmtDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function greeting(h) {
+    if (h < 5) return 'Good night';
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+  function tick() {
+    var d = new Date();
+    $('time').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + '<span class="sec">' + pad(d.getSeconds()) + '</span>';
+    $('date').textContent = fmtDate.format(d);
+    $('greet').textContent = greeting(d.getHours());
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ================= Météo (Open-Meteo, sans clé) ================= */
+  var ICONS = {
+    sun: '<svg viewBox="0 0 64 64" fill="none" stroke="#ffd27a" stroke-width="3.5" stroke-linecap="round"><circle cx="32" cy="32" r="11" fill="#ffd27a"/><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></svg>',
+    moon: '<svg viewBox="0 0 64 64"><path d="M42 44a18 18 0 0 1-16-30 18 18 0 1 0 24 24 18 18 0 0 1-8 6z" fill="#e8ecff"/></svg>',
+    partly: '<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><circle cx="24" cy="24" r="9" fill="#ffd27a"/><path d="M24 6v5M8 24h5M11.3 11.3l3.5 3.5M36.7 11.3l-3.5 3.5" stroke="#ffd27a" stroke-width="3.5"/><path d="M22 50h24a10 10 0 0 0 0-20 13 13 0 0 0-25 4 8 8 0 0 0 1 16z" fill="#fff"/></svg>',
+    cloud: '<svg viewBox="0 0 64 64"><path d="M18 48h28a11 11 0 0 0 0-22 15 15 0 0 0-29 4 9 9 0 0 0 1 18z" fill="#e6e9f0"/></svg>',
+    fog: '<svg viewBox="0 0 64 64" stroke="#e6e9f0" stroke-width="4" stroke-linecap="round"><path d="M12 24h40M8 34h48M14 44h36"/></svg>',
+    rain: '<svg viewBox="0 0 64 64" fill="none"><path d="M18 38h28a11 11 0 0 0 0-22 15 15 0 0 0-29 4 9 9 0 0 0 1 18z" fill="#e6e9f0"/><path d="M22 44l-3 9M32 44l-3 9M42 44l-3 9" stroke="#7cc4ff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+    snow: '<svg viewBox="0 0 64 64" fill="none"><path d="M18 38h28a11 11 0 0 0 0-22 15 15 0 0 0-29 4 9 9 0 0 0 1 18z" fill="#e6e9f0"/><g fill="#fff"><circle cx="22" cy="48" r="3"/><circle cx="32" cy="53" r="3"/><circle cx="42" cy="48" r="3"/></g></svg>',
+    storm: '<svg viewBox="0 0 64 64" fill="none"><path d="M18 38h28a11 11 0 0 0 0-22 15 15 0 0 0-29 4 9 9 0 0 0 1 18z" fill="#cfd4de"/><path d="M34 40l-8 12h7l-4 10 10-14h-7l4-8z" fill="#ffd27a"/></svg>'
+  };
+  function wInfo(code, isDay) {
+    if (code === 0) return { t: isDay ? 'Clear sky' : 'Clear night', i: isDay ? 'sun' : 'moon' };
+    if (code === 1) return { t: 'Mostly clear', i: isDay ? 'sun' : 'moon' };
+    if (code === 2) return { t: 'Partly cloudy', i: isDay ? 'partly' : 'cloud' };
+    if (code === 3) return { t: 'Overcast', i: 'cloud' };
+    if (code === 45 || code === 48) return { t: 'Fog', i: 'fog' };
+    if (code >= 51 && code <= 57) return { t: 'Drizzle', i: 'rain' };
+    if (code >= 61 && code <= 67) return { t: 'Rain', i: 'rain' };
+    if (code >= 71 && code <= 77) return { t: 'Snow', i: 'snow' };
+    if (code >= 80 && code <= 82) return { t: 'Showers', i: 'rain' };
+    if (code === 85 || code === 86) return { t: 'Snow showers', i: 'snow' };
+    if (code >= 95) return { t: 'Thunderstorm', i: 'storm' };
+    return { t: '', i: 'cloud' };
+  }
+  var fmtDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+  function hhmm(iso) { return iso ? iso.slice(11, 16) : ''; }
+
+  function loadWeather() {
+    var c = CITIES[state.city];
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon +
+      '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=6';
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      var now = wInfo(d.current.weather_code, d.current.is_day === 1);
+      var html = '<div class="w-now">' + ICONS[now.i] + '<div class="w-temp">' + Math.round(d.current.temperature_2m) + '°</div></div>' +
+        '<div class="w-desc">' + now.t + ' · ' + Math.round(d.daily.temperature_2m_max[0]) + '° / ' + Math.round(d.daily.temperature_2m_min[0]) + '°</div>' +
+        '<div class="w-city">' + c.n + '</div>' +
+        '<div class="w-sun">Sunrise ' + hhmm(d.daily.sunrise[0]) + ' · Sunset ' + hhmm(d.daily.sunset[0]) + '</div><div class="w-days">';
+      for (var i = 1; i < d.daily.time.length; i++) {
+        var w = wInfo(d.daily.weather_code[i], true);
+        var day = fmtDay.format(new Date(d.daily.time[i] + 'T12:00:00')).replace('.', '');
+        html += '<div class="w-day"><div class="d">' + day + '</div>' + ICONS[w.i] +
+          '<div class="t">' + Math.round(d.daily.temperature_2m_max[i]) + '°<span>' + Math.round(d.daily.temperature_2m_min[i]) + '°</span></div></div>';
+      }
+      $('weather').innerHTML = html + '</div>';
+    }).catch(function () {
+      $('weather').innerHTML = '<div class="w-desc">Weather unavailable</div><div class="w-city">' + c.n + '</div>';
+    });
+  }
+
+  /* ================= Photos (Wikimedia Commons, photos de qualité) ================= */
+  var photos = [], photoPos = 0, front = 'bgA', rotTimer = null;
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function strip(html) { var el = document.createElement('div'); el.innerHTML = html || ''; return (el.textContent || '').trim(); }
+
+  function loadPhotos(cont, acc) {
+    acc = acc || [];
+    var url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=categorymembers&gcmtype=file&gcmlimit=50' +
+      '&gcmtitle=Category:' + THEMES[state.theme].cat + '&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920' +
+      '&iiextmetadatafilter=ObjectName|Artist' + (cont ? '&gcmcontinue=' + encodeURIComponent(cont) : '');
+    return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      var pages = (d.query && d.query.pages) || {};
+      Object.keys(pages).forEach(function (k) {
+        var ii = pages[k].imageinfo && pages[k].imageinfo[0];
+        if (!ii || !ii.thumburl || ii.width < ii.height * 1.2) return; // landscape only
+        var m = ii.extmetadata || {};
+        acc.push({ url: ii.thumburl,
+          title: strip(m.ObjectName && m.ObjectName.value) || pages[k].title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''),
+          artist: strip(m.Artist && m.Artist.value) });
+      });
+      if (d['continue'] && d['continue'].gcmcontinue && acc.length < 150) return loadPhotos(d['continue'].gcmcontinue, acc);
+      return acc;
+    });
+  }
+
+  function showPhoto(p) {
+    var img = new Image();
+    img.onload = function () {
+      var back = front === 'bgA' ? 'bgB' : 'bgA';
+      var el = $(back);
+      el.style.backgroundImage = 'url("' + p.url + '")';
+      el.classList.remove('drift'); void el.offsetWidth; el.classList.add('drift');
+      el.classList.add('show');
+      $(front).classList.remove('show');
+      front = back;
+      $('credit').textContent = p.title + (p.artist ? ' — ' + p.artist : '') + ' · Wikimedia Commons';
+    };
+    img.onerror = function () { nextPhoto(); };
+    img.src = p.url;
+  }
+  function nextPhoto() {
+    if (!photos.length) return;
+    photoPos = (photoPos + 1) % photos.length;
+    showPhoto(photos[photoPos]);
+    restartRotation();
+  }
+  function restartRotation() {
+    clearInterval(rotTimer);
+    rotTimer = setInterval(nextPhoto, ROTATIONS[state.rot].ms);
+  }
+  function refreshPhotos() {
+    loadPhotos().then(function (list) {
+      photos = shuffle(list); photoPos = -1; nextPhoto();
+    }).catch(function () { $('credit').textContent = 'Photos unavailable (no connection?)'; });
+  }
+
+  /* ================= Raccourcis et réglages ================= */
+  function launch(app) {
+    if (app.missing) { toast(app.n + ' is not installed. Add it from Apps on the TV.'); return; }
+    toast('Opening ' + app.n + '…');
+    var url = 'http://127.0.0.1:8001/api/v2/applications/' + app.id;
+    try { fetch(url, { method: 'POST', mode: 'no-cors' }); } catch (e) {}
+    try { if (window.tizen && tizen.application) tizen.application.launch(app.id); } catch (e) {}
+  }
+
+  function topItems() {
+    return [
+      { n: 'Next photo', s: '', act: function () { nextPhoto(); } },
+      { n: 'Photos', s: THEMES[state.theme].n, act: function () { state.theme = (state.theme + 1) % THEMES.length; save('theme', state.theme); refreshPhotos(); } },
+      { n: 'Change', s: 'every ' + ROTATIONS[state.rot].n, act: function () { state.rot = (state.rot + 1) % ROTATIONS.length; save('rot', state.rot); restartRotation(); } },
+      { n: 'Weather', s: CITIES[state.city].n, act: function () { state.city = (state.city + 1) % CITIES.length; save('city', state.city); loadWeather(); } },
+      { n: 'Ambient mode', s: '', act: function () { setAmbient(true); } }
+    ];
+  }
+
+  function render() {
+    var dock = '';
+    APPS.forEach(function (a, i) {
+      dock += '<div class="btn' + (state.zone === 'dock' && state.idx === i ? ' focus' : '') + '">' +
+        '<div class="dot" style="background:' + a.c + '"></div><div class="n">' + a.n + '</div><div class="s">' + (a.missing ? 'Not installed' : a.s) + '</div></div>';
+    });
+    $('dock').innerHTML = dock;
+    var top = '';
+    topItems().forEach(function (t, i) {
+      top += '<div class="btn small' + (state.zone === 'top' && state.topIdx === i ? ' focus' : '') + '"><div class="n">' + t.n + '</div>' +
+        (t.s ? '<div class="s">' + t.s + '</div>' : '') + '</div>';
+    });
+    $('topbar').innerHTML = top;
+    $('topbar').classList.toggle('visible', state.zone === 'top');
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    $('toast').textContent = msg; $('toast').classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').classList.remove('on'); }, 2200);
+  }
+
+  /* ================= Mode ambiance ================= */
+  var idleTimer;
+  function setAmbient(on) { document.body.classList.toggle('ambient', on); if (on) { state.zone = 'dock'; render(); } }
+  function poke() { clearTimeout(idleTimer); idleTimer = setTimeout(function () { setAmbient(true); }, AMBIENT_AFTER); }
+
+  /* ================= Navigation télécommande ================= */
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (document.body.classList.contains('ambient')) {
+      setAmbient(false); poke();
+      if (k !== 10009) { e.preventDefault(); return; } // réveiller sans agir
+    }
+    poke();
+    var items = topItems();
+    switch (k) {
+      case 37: // gauche
+        if (state.zone === 'dock') state.idx = Math.max(0, state.idx - 1); else state.topIdx = Math.max(0, state.topIdx - 1);
+        break;
+      case 39: // droite
+        if (state.zone === 'dock') state.idx = Math.min(APPS.length - 1, state.idx + 1); else state.topIdx = Math.min(items.length - 1, state.topIdx + 1);
+        break;
+      case 38: state.zone = 'top'; break;   // haut
+      case 40: state.zone = 'dock'; break;  // bas
+      case 13: // OK
+        if (state.zone === 'dock') launch(APPS[state.idx]); else items[state.topIdx].act();
+        break;
+      case 10009: // Retour
+        if (state.zone === 'top') { state.zone = 'dock'; break; }
+        return; // laisser TizenBrew gérer la sortie
+      case 403: nextPhoto(); break;        // rouge
+      case 404: items[1].act(); break;     // vert : thème photos
+      case 405: items[3].act(); break;     // jaune : ville météo
+      case 406: setAmbient(true); break;   // bleu : ambiance
+      default: return;
+    }
+    e.preventDefault();
+    render();
+  });
+
+  /* ================= Start ================= */
+  // Flag apps that are not installed on this TV (the TV API allows reads from TizenBrew)
+  APPS.forEach(function (a) {
+    fetch('http://127.0.0.1:8001/api/v2/applications/' + a.id).then(function (r) {
+      if (r.status === 404) { a.missing = true; render(); }
+    }).catch(function () {});
+  });
+  render();
+  loadWeather();
+  setInterval(loadWeather, 20 * 60 * 1000);
+  refreshPhotos();
+  setInterval(refreshPhotos, 6 * 60 * 60 * 1000);
+  poke();
+})();
+</script>
+</body>
+</html>
